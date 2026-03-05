@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LUMIÈRE — Checkout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="lumiere-styles.css"/>
+<style>
+.cart-section { display:none; }
+.cart-section.active { display:block; animation: fadeUp 0.5s ease both; }
+</style>
+</head>
+<body>
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="loading-logo">LUMIÈRE</div>
+  <div class="loading-dots">
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <button class="nav-logo" onclick="location.href='lumiere-home.html'">Lumière</button>
+  <div class="nav-links">
+    <button class="nav-link " onclick="location.href='lumiere-home.html'">Collection</button>
+    <button class="nav-link " onclick="location.href='lumiere-shop.html'">Shop All</button>
+    <button class="nav-link " onclick="location.href='lumiere-wishlist.html'">Wishlist</button>
+  </div>
+  <div class="nav-actions">
+    <div class="search-wrap">
+      <div class="search-input-row">
+        <svg width="14" height="14" fill="none" stroke="var(--text-3)" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" placeholder="Search products…" oninput="onSearch(this.value)" onkeydown="if(event.key==='Enter')doSearchPage(this.value)"/>
+        <button id="search-clear" onclick="clearSearch()" style="background:none;border:none;cursor:pointer;display:none;padding:0;">
+          <svg width="12" height="12" fill="none" stroke="var(--text-3)" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="search-dropdown" id="search-dropdown" style="display:none"></div>
+    </div>
+    <button class="btn-icon" id="dark-toggle" onclick="toggleDark()" title="Toggle theme">
+      <svg id="icon-moon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg id="icon-sun" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+    <div style="position:relative">
+      <button class="btn-icon" id="user-btn" onclick="toggleUserMenu()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+      <div id="user-menu" style="position:absolute;right:0;top:calc(100%+8px);background:var(--surface);border:1px solid var(--border-2);border-radius:6px;min-width:176px;box-shadow:var(--shadow-lg);display:none;z-index:700;animation:slideDown 0.2s ease">
+        <div id="user-menu-name" style="padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;display:none"></div>
+        <div id="user-menu-items"></div>
+      </div>
+    </div>
+    <button class="btn-icon" style="position:relative" onclick="location.href='lumiere-wishlist.html'">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      <span class="nav-badge" id="wish-badge" style="display:none">0</span>
+    </button>
+    <button class="btn-icon" style="position:relative" onclick="openCart()">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="nav-badge" id="cart-badge" style="display:none">0</span>
+    </button>
+    <button class="btn btn-ghost" onclick="location.href='lumiere-admin.html'" style="padding:7px 14px;font-size:9px">Admin</button>
+    <button class="btn-icon" id="hamburger" style="display:none" onclick="toggleMobileMenu()">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- FLASH SALE BAR -->
+<div id="flash-bar">
+  <span>⚡ FLASH SALE — Extra 20% off with code <strong>GLOW20</strong></span>
+  <div style="display:flex;gap:4px;align-items:center">
+    <span class="countdown-seg" id="c-h">02</span>:
+    <span class="countdown-seg" id="c-m">37</span>:
+    <span class="countdown-seg" id="c-s">22</span>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <button class="mobile-nav-link" onclick="location.href='lumiere-home.html'">Collection</button>
+  <button class="mobile-nav-link" onclick="location.href='lumiere-shop.html'">Shop All</button>
+  <button class="mobile-nav-link" onclick="location.href='lumiere-wishlist.html'">Wishlist</button>
+  <button class="mobile-nav-link" onclick="location.href='lumiere-account.html'">Account</button>
+  <button class="mobile-nav-link" onclick="location.href='lumiere-admin.html'">Admin</button>
+</div>
+<!-- CART DRAWER -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+<div id="cart-drawer">
+  <div class="cart-header">
+    <h2 style="font-size:22px">Your Cart <span id="cart-count-label" style="font-family:'DM Sans',sans-serif;font-size:14px;color:var(--accent);font-weight:400"></span></h2>
+    <button class="btn-icon" onclick="closeCart()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-footer" id="cart-footer"></div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div id="modal-box">
+    <div class="modal-grid">
+      <div class="modal-img-side"><img id="modal-img" src="" alt=""/></div>
+      <div class="modal-info-side" id="modal-info">
+        <button class="modal-close" onclick="closeModal()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="modal-reviews-section" style="padding:22px 28px;border-top:1px solid var(--border)"></div>
+  </div>
+</div>
+
+<!-- EXIT POPUP -->
+<div id="exit-popup">
+  <div class="exit-card">
+    <div class="exit-top">
+      <div style="font-size:42px;margin-bottom:8px">🌿</div>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:400;margin-bottom:8px;color:inherit">Wait! Don't Go Yet</h2>
+      <p style="font-size:13px;opacity:0.75;line-height:1.6">Your skin deserves the finest. Here's an exclusive offer just for you.</p>
+    </div>
+    <div class="exit-bottom">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:700;color:var(--accent);line-height:1">15% OFF</div>
+      <p style="font-size:13px;color:var(--text-2);margin:8px 0 16px">Your entire first order — no minimum</p>
+      <div class="exit-code">LUMIERE15</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+        <button class="btn btn-primary" style="width:100%" onclick="closeExitPopup()"><span>Claim My 15% Off</span></button>
+        <button style="background:none;border:none;cursor:pointer;font-size:11px;color:var(--text-3);font-family:'DM Sans',sans-serif;text-decoration:underline" onclick="closeExitPopup()">No thanks, I'll pay full price</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SOCIAL PROOF -->
+<div id="social-proof">
+  <div style="display:flex;gap:10px;align-items:flex-start">
+    <div id="sp-avatar" style="width:34px;height:34px;border-radius:50%;background:var(--gradient-sage);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0"></div>
+    <div style="flex:1">
+      <p id="sp-text" style="font-size:12px;line-height:1.5;color:var(--text)"></p>
+      <p style="font-size:10px;color:var(--text-3);margin-top:2px">Just now</p>
+    </div>
+    <button onclick="hideSocialProof()" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:14px;padding:0;line-height:1">×</button>
+  </div>
+</div>
+
+<!-- COOKIE BANNER -->
+<div id="cookie-banner">
+  <p style="font-size:12px;max-width:580px">🍪 We use cookies to enhance your experience and personalize content.</p>
+  <div style="display:flex;gap:8px;flex-shrink:0">
+    <button class="btn btn-ghost" style="color:rgba(247,243,236,0.7);border-color:rgba(247,243,236,0.25)" onclick="document.getElementById('cookie-banner').style.display='none'">Manage</button>
+    <button class="btn btn-accent" style="padding:8px 18px;font-size:10px" onclick="document.getElementById('cookie-banner').style.display='none'">Accept All</button>
+  </div>
+</div>
+
+<!-- LIVE CHAT -->
+<button id="chat-btn" onclick="toggleChat()">
+  <svg id="chat-icon" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+</button>
+<div id="chat-window">
+  <div class="chat-head">
+    <div style="font-size:13px;font-weight:600">Lumière Support</div>
+    <div style="font-size:10px;opacity:0.7">● Online now</div>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="chat-input-row">
+    <input id="chat-in" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="btn btn-primary" style="width:34px;height:34px;padding:0;border-radius:50%;flex-shrink:0" onclick="sendChat()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- BACK TO TOP -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg width="16" height="16" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
+
+<main style="padding-top:110px">
+  <section class="cart-section" id="section-checkout">
+    <div id="checkout-page">
+      <h2 style="text-align:center;font-size:36px;margin-bottom:32px">Checkout</h2>
+      <div class="checkout-steps" id="checkout-steps"></div>
+      <div class="checkout-grid">
+        <div id="checkout-form-area"></div>
+        <div>
+          <div class="order-summary-box">
+            <h4 style="font-size:18px;margin-bottom:14px">Order Summary</h4>
+            <div id="checkout-summary-items"></div>
+            <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px" id="checkout-totals"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="cart-section" id="section-confirmation">
+    <div id="confirm-page">
+      <div class="confirm-icon">✓</div>
+      <h1 style="font-size:44px;margin-bottom:8px">Thank You!</h1>
+      <p class="body-sm" style="margin-bottom:18px">Your order has been placed successfully</p>
+      <div class="order-num-box">
+        <div class="order-num-label">Order Number</div>
+        <div class="order-num-val" id="confirm-order-num"></div>
+      </div>
+      <div id="confirm-details" style="background:var(--bg-2);border:1px solid var(--border-2);border-radius:4px;padding:22px;margin-bottom:22px;text-align:left"></div>
+      <p id="confirm-points" style="font-size:13px;color:var(--text-3);margin-bottom:22px"></p>
+      <a href="lumiere-home.html" class="btn btn-primary" style="display:inline-flex;text-decoration:none;width:100%"><span>Continue Shopping</span></a>
+    </div>
+  </section>
+  <footer id="footer">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">Lumière</div>
+        <p style="font-size:13px;line-height:1.85;max-width:240px">Luxury skincare formulated with the world's finest ingredients. Clean, efficacious, beautifully crafted.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Shop</div>
+        <button class="footer-link" onclick="location.href='lumiere-home.html'">Collection</button>
+        <button class="footer-link" onclick="location.href='lumiere-shop.html'">All Products</button>
+        <button class="footer-link" onclick="location.href='lumiere-wishlist.html'">Wishlist</button>
+      </div>
+      <div>
+        <div class="footer-col-title">Account</div>
+        <button class="footer-link" onclick="location.href='lumiere-account.html'">Sign In</button>
+        <button class="footer-link" onclick="location.href='lumiere-account.html'">My Account</button>
+        <button class="footer-link" onclick="location.href='lumiere-account.html?tab=orders'">Order History</button>
+        <button class="footer-link" onclick="location.href='lumiere-account.html?tab=loyalty'">Rewards</button>
+      </div>
+      <div>
+        <div class="footer-col-title">Help</div>
+        <button class="footer-link">Shipping Info</button>
+        <button class="footer-link">Returns</button>
+        <button class="footer-link">Contact Us</button>
+        <button class="footer-link">Store Locator</button>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Lumière Beauty. All rights reserved.</span>
+      <span style="opacity:0.4">Crafted for luminous skin ✦</span>
+    </div>
+  </footer>
+</main>
+
+<script src="lumiere-shared.js"></script>
+<script>
+const SHIP_OPTS_LOCAL = [
+  {id:"std",name:"Standard Shipping",days:"5–7 business days",price:0},
+  {id:"exp",name:"Express Shipping",days:"2–3 business days",price:12},
+  {id:"ovn",name:"Overnight Delivery",days:"Next business day",price:24}
+];
+let checkoutStep=1, checkoutShip="std";
+let checkoutAddr={}, checkoutPayment={};
+
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(()=>{ document.getElementById('loading-screen').style.opacity="0"; setTimeout(()=>document.getElementById('loading-screen').style.display="none",500); },1600);
+  document.getElementById('loading-screen').style.transition="opacity 0.5s";
+  initSharedNav();
+
+  // Check if confirmed
+  const params = new URLSearchParams(location.search);
+  if(params.get('confirmed')==='1'){
+    showSection('confirmation');
+  } else {
+    showSection('checkout');
+    renderCheckout();
+  }
+});
+
+function showSection(name){
+  document.querySelectorAll('.cart-section').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById('section-'+name);
+  if(el) el.classList.add('active');
+}
+
+function renderCheckout(){
+  const cart = getCart();
+  if(cart.length===0){
+    document.getElementById('checkout-form-area').innerHTML=`
+      <div style="text-align:center;padding:60px 20px">
+        <div style="font-size:64px;margin-bottom:20px">🛒</div>
+        <h2 style="font-family:'Cormorant Garamond',serif;font-size:34px;margin-bottom:12px">Your cart is empty</h2>
+        <p style="color:var(--text-3);margin-bottom:28px">Add some products before checking out</p>
+        <a href="lumiere-shop.html" class="btn btn-primary" style="display:inline-flex;text-decoration:none"><span>Start Shopping</span></a>
+      </div>`;
+    document.getElementById('checkout-summary-items').innerHTML="";
+    document.getElementById('checkout-totals').innerHTML="";
+    document.getElementById('checkout-steps').innerHTML="";
+    return;
+  }
+
+  const steps=["Address","Shipping","Payment","Done"];
+  document.getElementById('checkout-steps').innerHTML=steps.map((s,i)=>`
+    ${i>0?`<div class="step-connector ${checkoutStep>i?"done":""}"></div>`:""}
+    <div class="checkout-step">
+      <div class="step-num ${checkoutStep>i+1?"done":checkoutStep===i+1?"active":"pending"}">${checkoutStep>i+1?"✓":i+1}</div>
+      <div class="step-label">${s}</div>
+    </div>`).join("");
+
+  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const disc=getDiscount(), da=sub*(disc/100);
+  const shipCost=SHIP_OPTS_LOCAL.find(s=>s.id===checkoutShip)?.price||0;
+  document.getElementById('checkout-summary-items').innerHTML=cart.map(i=>`<div class="order-sum-item"><img src="${i.image}" style="width:50px;height:50px;object-fit:cover;border-radius:4px"/><div style="flex:1"><div style="font-size:12px;font-weight:500">${esc(i.name)}</div><div style="font-size:11px;color:var(--text-3)">Qty: ${i.qty}</div></div><div style="font-size:13px;font-weight:600">$${(i.price*i.qty).toFixed(2)}</div></div>`).join("");
+  document.getElementById('checkout-totals').innerHTML=`
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;color:var(--text-2)"><span>Subtotal</span><span>$${sub.toFixed(2)}</span></div>
+    ${disc>0?`<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;color:var(--success)"><span>Discount (${disc}%)</span><span>−$${da.toFixed(2)}</span></div>`:""}
+    <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;color:var(--text-2)"><span>Shipping</span><span>${shipCost===0?"FREE":"$"+shipCost.toFixed(2)}</span></div>
+    <div style="display:flex;justify-content:space-between;font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;padding-top:8px;border-top:1px solid var(--border)"><span>Total</span><span>$${(sub-da+shipCost).toFixed(2)}</span></div>`;
+
+  const fa=document.getElementById('checkout-form-area');
+  const user = getUser();
+  if(checkoutStep===1) fa.innerHTML=`
+    <h3 style="font-size:22px;margin-bottom:22px">Delivery Address</h3>
+    <div class="form-grid-2">
+      <div><label class="checkout-form-label">First Name</label><input class="input-field" id="fn" value="${esc(checkoutAddr.fn||'')}"/></div>
+      <div><label class="checkout-form-label">Last Name</label><input class="input-field" id="ln" value="${esc(checkoutAddr.ln||'')}"/></div>
+      <div><label class="checkout-form-label">Email</label><input class="input-field" id="em" type="email" value="${esc(checkoutAddr.em||user?.email||'')}"/></div>
+      <div><label class="checkout-form-label">Phone</label><input class="input-field" id="ph" value="${esc(checkoutAddr.ph||'')}"/></div>
+    </div>
+    <div style="margin-bottom:14px"><label class="checkout-form-label">Street Address</label><input class="input-field" id="st" value="${esc(checkoutAddr.st||'')}" placeholder="123 Luxury Lane"/></div>
+    <div class="form-grid-2" style="margin-bottom:22px">
+      <div><label class="checkout-form-label">City</label><input class="input-field" id="ci" value="${esc(checkoutAddr.ci||'')}"/></div>
+      <div><label class="checkout-form-label">State</label><input class="input-field" id="sv" value="${esc(checkoutAddr.sv||'')}"/></div>
+      <div><label class="checkout-form-label">ZIP</label><input class="input-field" id="zp" value="${esc(checkoutAddr.zp||'')}"/></div>
+      <div><label class="checkout-form-label">Country</label><input class="input-field" id="cn" value="${esc(checkoutAddr.cn||'US')}"/></div>
+    </div>
+    <div id="co-err" style="display:none;color:var(--danger);font-size:12px;margin-bottom:12px"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="checkoutNext()"><span>Continue to Shipping →</span></button>`;
+  else if(checkoutStep===2) fa.innerHTML=`
+    <h3 style="font-size:22px;margin-bottom:22px">Shipping Method</h3>
+    ${SHIP_OPTS_LOCAL.map(o=>`<div onclick="checkoutShip='${o.id}';renderCheckout()" style="padding:18px;border:2px solid ${checkoutShip===o.id?"var(--accent)":"var(--border)"};border-radius:4px;margin-bottom:12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:${checkoutShip===o.id?"rgba(184,154,94,0.06)":"transparent"};transition:all 0.2s">
+      <div style="display:flex;gap:14px;align-items:center">
+        <span style="font-size:22px">🚚</span>
+        <div><div style="font-weight:500;font-size:14px">${o.name}</div><div style="font-size:11px;color:var(--text-3)">${o.days}</div></div>
+      </div>
+      <span style="font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700">${o.price===0?"FREE":"$"+o.price.toFixed(2)}</span>
+    </div>`).join("")}
+    <div style="display:flex;gap:12px;margin-top:22px">
+      <button class="btn btn-outline" style="flex:1" onclick="checkoutStep=1;renderCheckout()">← Back</button>
+      <button class="btn btn-primary" style="flex:2" onclick="checkoutNext()"><span>Continue to Payment →</span></button>
+    </div>`;
+  else if(checkoutStep===3){
+    const sub2=cart.reduce((s,i)=>s+i.price*i.qty,0);
+    const da2=sub2*(disc/100);
+    fa.innerHTML=`
+    <h3 style="font-size:22px;margin-bottom:22px">Payment Details</h3>
+    <div class="cc-preview">
+      <div class="cc-chip">LUMIÈRE</div>
+      <div class="cc-number" id="cc-num-preview">${checkoutPayment.num||"•••• •••• •••• ••••"}</div>
+      <div class="cc-meta">
+        <div><div class="cc-field-label">CARDHOLDER</div><div class="cc-field-val">${checkoutPayment.name||"YOUR NAME"}</div></div>
+        <div><div class="cc-field-label">EXPIRES</div><div class="cc-field-val">${checkoutPayment.exp||"MM/YY"}</div></div>
+      </div>
+      <div class="cc-deco"></div>
+    </div>
+    <div style="margin-bottom:14px"><label class="checkout-form-label">Card Number</label>
+      <input class="input-field" id="cc-num" placeholder="1234 5678 9012 3456" maxlength="19" oninput="fmtCard(this)"/></div>
+    <div style="margin-bottom:14px"><label class="checkout-form-label">Cardholder Name</label>
+      <input class="input-field" id="cc-name" placeholder="As shown on card"/></div>
+    <div class="form-grid-2" style="margin-bottom:22px">
+      <div><label class="checkout-form-label">Expiry</label><input class="input-field" id="cc-exp" placeholder="MM/YY" maxlength="5" oninput="fmtExpiry(this)"/></div>
+      <div><label class="checkout-form-label">CVV</label><input class="input-field" id="cc-cvv" type="password" placeholder="•••" maxlength="4"/></div>
+    </div>
+    <div id="pay-err" style="display:none;color:var(--danger);font-size:12px;margin-bottom:12px"></div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-outline" style="flex:1" onclick="checkoutStep=2;renderCheckout()">← Back</button>
+      <button class="btn btn-primary" style="flex:2" onclick="placeOrder()"><span>Place Order · $${(sub2-da2+shipCost).toFixed(2)}</span></button>
+    </div>`;}
+}
+
+function fmtCard(el){ el.value=el.value.replace(/\s/g,"").replace(/(.{4})/g,"$1 ").trim().slice(0,19); }
+function fmtExpiry(el){ const v=el.value.replace(/\D/g,""); el.value=v.length>=2?`${v.slice(0,2)}/${v.slice(2,4)}`:v; }
+function checkoutNext(){
+  if(checkoutStep===1){
+    checkoutAddr={fn:document.getElementById("fn")?.value,ln:document.getElementById("ln")?.value,em:document.getElementById("em")?.value,ph:document.getElementById("ph")?.value,st:document.getElementById("st")?.value,ci:document.getElementById("ci")?.value,sv:document.getElementById("sv")?.value,zp:document.getElementById("zp")?.value,cn:document.getElementById("cn")?.value};
+    if(!checkoutAddr.fn||!checkoutAddr.em||!checkoutAddr.st){ const e=document.getElementById("co-err"); e.textContent="Please fill required fields."; e.style.display="block"; return; }
+  }
+  checkoutStep++; renderCheckout();
+}
+function placeOrder(){
+  const num=document.getElementById("cc-num")?.value.replace(/\s/g,"");
+  const name=document.getElementById("cc-name")?.value;
+  const exp=document.getElementById("cc-exp")?.value;
+  const cvv=document.getElementById("cc-cvv")?.value;
+  if(!num||num.length<16||!name||!exp?.match(/\d{2}\/\d{2}/)||!cvv||cvv.length<3){ const e=document.getElementById("pay-err"); e.textContent="Please check your payment details."; e.style.display="block"; return; }
+  document.getElementById('checkout-form-area').innerHTML=`<div style="text-align:center;padding:40px"><div style="width:48px;height:48px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 16px"></div><p style="color:var(--text-2);font-size:13px">Securely processing your payment…</p></div>`;
+  const cart=getCart();
+  const sub=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const disc=getDiscount(), da=sub*(disc/100);
+  const shipCost=SHIP_OPTS_LOCAL.find(s=>s.id===checkoutShip)?.price||0;
+  const total=sub-da+shipCost;
+  setTimeout(()=>{
+    const oid="LUM-"+(Math.floor(Math.random()*90000)+10000);
+    const user=getUser();
+    const orders=getOrders();
+    const order={id:oid,date:new Date().toISOString().split("T")[0],status:"Processing",items:cart.map(i=>({name:i.name,qty:i.qty,price:i.price})),total,tracking:"TRK"+Math.random().toString().slice(2,8),userEmail:user?.email};
+    orders.push(order);
+    setOrders(orders);
+    const pts=Math.floor(total);
+    if(user){ user.points=(user.points||0)+pts; setUser(user); }
+    setCart([]); setDiscount(0);
+    document.getElementById("confirm-order-num").textContent=oid;
+    document.getElementById("confirm-details").innerHTML=`
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:12px;color:var(--text-3)">Status</span><span style="background:rgba(45,107,74,0.12);color:var(--success);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700">Processing</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:12px;color:var(--text-3)">Tracking</span><span style="font-size:13px;font-weight:500">${order.tracking}</span></div>
+      <div style="display:flex;justify-content:space-between"><span style="font-size:12px;color:var(--text-3)">Total</span><span style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700">$${total.toFixed(2)}</span></div>`;
+    document.getElementById("confirm-points").textContent=`🌿 You earned ${pts} loyalty points!`;
+    showSection("confirmation");
+  },2200);
+}
+// Cart coupon apply on this page
+function applyCoupon(){
+  const code = document.getElementById("coupon-in")?.value.toUpperCase();
+  const coupons = getCoupons();
+  const cp = coupons.find(c=>c.code===code&&c.active);
+  const msg = document.getElementById("coupon-msg");
+  if(cp){ setDiscount(cp.discount); if(msg){msg.style.color="var(--success)";msg.textContent=`✓ ${cp.discount}% discount applied!`;} }
+  else  { setDiscount(0); if(msg){msg.style.color="var(--danger)";msg.textContent="Invalid or inactive coupon code";} }
+  renderCartDrawer(); renderCheckout();
+}
+function goCheckout(){ showSection('checkout'); renderCheckout(); }
+</script>
+</body>
+</html>

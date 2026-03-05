@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LUMIÈRE — My Account</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="lumiere-styles.css"/>
+<style>
+.acc-section { display:none; }
+.acc-section.active { display:block; animation: fadeUp 0.5s ease both; }
+</style>
+</head>
+<body>
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="loading-logo">LUMIÈRE</div>
+  <div class="loading-dots">
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+    <div class="loading-dot"></div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <button class="nav-logo" onclick="location.href='lumiere-home.html'">Lumière</button>
+  <div class="nav-links">
+    <button class="nav-link " onclick="location.href='lumiere-home.html'">Collection</button>
+    <button class="nav-link " onclick="location.href='lumiere-shop.html'">Shop All</button>
+    <button class="nav-link " onclick="location.href='lumiere-wishlist.html'">Wishlist</button>
+  </div>
+  <div class="nav-actions">
+    <div class="search-wrap">
+      <div class="search-input-row">
+        <svg width="14" height="14" fill="none" stroke="var(--text-3)" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="search-input" placeholder="Search products…" oninput="onSearch(this.value)" onkeydown="if(event.key==='Enter')doSearchPage(this.value)"/>
+        <button id="search-clear" onclick="clearSearch()" style="background:none;border:none;cursor:pointer;display:none;padding:0;">
+          <svg width="12" height="12" fill="none" stroke="var(--text-3)" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="search-dropdown" id="search-dropdown" style="display:none"></div>
+    </div>
+    <button class="btn-icon" id="dark-toggle" onclick="toggleDark()" title="Toggle theme">
+      <svg id="icon-moon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg id="icon-sun" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+    <div style="position:relative">
+      <button class="btn-icon" id="user-btn" onclick="toggleUserMenu()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+      <div id="user-menu" style="position:absolute;right:0;top:calc(100%+8px);background:var(--surface);border:1px solid var(--border-2);border-radius:6px;min-width:176px;box-shadow:var(--shadow-lg);display:none;z-index:700;animation:slideDown 0.2s ease">
+        <div id="user-menu-name" style="padding:12px 16px;border-bottom:1px solid var(--border);font-size:13px;font-weight:600;display:none"></div>
+        <div id="user-menu-items"></div>
+      </div>
+    </div>
+    <button class="btn-icon" style="position:relative" onclick="location.href='lumiere-wishlist.html'">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+      <span class="nav-badge" id="wish-badge" style="display:none">0</span>
+    </button>
+    <button class="btn-icon" style="position:relative" onclick="openCart()">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="nav-badge" id="cart-badge" style="display:none">0</span>
+    </button>
+    <button class="btn btn-ghost" onclick="location.href='lumiere-admin.html'" style="padding:7px 14px;font-size:9px">Admin</button>
+    <button class="btn-icon" id="hamburger" style="display:none" onclick="toggleMobileMenu()">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- FLASH SALE BAR -->
+<div id="flash-bar">
+  <span>⚡ FLASH SALE — Extra 20% off with code <strong>GLOW20</strong></span>
+  <div style="display:flex;gap:4px;align-items:center">
+    <span class="countdown-seg" id="c-h">02</span>:
+    <span class="countdown-seg" id="c-m">37</span>:
+    <span class="countdown-seg" id="c-s">22</span>
+  </div>
+</div>
+
+<!-- MOBILE MENU -->
+<div id="mobile-menu">
+  <button class="mobile-nav-link" onclick="location.href='lumiere-home.html'">Collection</button>
+  <button class="mobile-nav-link" onclick="location.href='lumiere-shop.html'">Shop All</button>
+  <button class="mobile-nav-link" onclick="location.href='lumiere-wishlist.html'">Wishlist</button>
+  <button class="mobile-nav-link" onclick="location.href='lumiere-account.html'">Account</button>
+  <button class="mobile-nav-link" onclick="location.href='lumiere-admin.html'">Admin</button>
+</div>
+<!-- CART DRAWER -->
+<div id="cart-overlay" onclick="closeCart()"></div>
+<div id="cart-drawer">
+  <div class="cart-header">
+    <h2 style="font-size:22px">Your Cart <span id="cart-count-label" style="font-family:'DM Sans',sans-serif;font-size:14px;color:var(--accent);font-weight:400"></span></h2>
+    <button class="btn-icon" onclick="closeCart()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-footer" id="cart-footer"></div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div id="modal-box">
+    <div class="modal-grid">
+      <div class="modal-img-side"><img id="modal-img" src="" alt=""/></div>
+      <div class="modal-info-side" id="modal-info">
+        <button class="modal-close" onclick="closeModal()">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="modal-reviews-section" style="padding:22px 28px;border-top:1px solid var(--border)"></div>
+  </div>
+</div>
+
+<!-- EXIT POPUP -->
+<div id="exit-popup">
+  <div class="exit-card">
+    <div class="exit-top">
+      <div style="font-size:42px;margin-bottom:8px">🌿</div>
+      <h2 style="font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:400;margin-bottom:8px;color:inherit">Wait! Don't Go Yet</h2>
+      <p style="font-size:13px;opacity:0.75;line-height:1.6">Your skin deserves the finest. Here's an exclusive offer just for you.</p>
+    </div>
+    <div class="exit-bottom">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:700;color:var(--accent);line-height:1">15% OFF</div>
+      <p style="font-size:13px;color:var(--text-2);margin:8px 0 16px">Your entire first order — no minimum</p>
+      <div class="exit-code">LUMIERE15</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+        <button class="btn btn-primary" style="width:100%" onclick="closeExitPopup()"><span>Claim My 15% Off</span></button>
+        <button style="background:none;border:none;cursor:pointer;font-size:11px;color:var(--text-3);font-family:'DM Sans',sans-serif;text-decoration:underline" onclick="closeExitPopup()">No thanks, I'll pay full price</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SOCIAL PROOF -->
+<div id="social-proof">
+  <div style="display:flex;gap:10px;align-items:flex-start">
+    <div id="sp-avatar" style="width:34px;height:34px;border-radius:50%;background:var(--gradient-sage);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0"></div>
+    <div style="flex:1">
+      <p id="sp-text" style="font-size:12px;line-height:1.5;color:var(--text)"></p>
+      <p style="font-size:10px;color:var(--text-3);margin-top:2px">Just now</p>
+    </div>
+    <button onclick="hideSocialProof()" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:14px;padding:0;line-height:1">×</button>
+  </div>
+</div>
+
+<!-- COOKIE BANNER -->
+<div id="cookie-banner">
+  <p style="font-size:12px;max-width:580px">🍪 We use cookies to enhance your experience and personalize content.</p>
+  <div style="display:flex;gap:8px;flex-shrink:0">
+    <button class="btn btn-ghost" style="color:rgba(247,243,236,0.7);border-color:rgba(247,243,236,0.25)" onclick="document.getElementById('cookie-banner').style.display='none'">Manage</button>
+    <button class="btn btn-accent" style="padding:8px 18px;font-size:10px" onclick="document.getElementById('cookie-banner').style.display='none'">Accept All</button>
+  </div>
+</div>
+
+<!-- LIVE CHAT -->
+<button id="chat-btn" onclick="toggleChat()">
+  <svg id="chat-icon" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+</button>
+<div id="chat-window">
+  <div class="chat-head">
+    <div style="font-size:13px;font-weight:600">Lumière Support</div>
+    <div style="font-size:10px;opacity:0.7">● Online now</div>
+  </div>
+  <div class="chat-msgs" id="chat-msgs"></div>
+  <div class="chat-input-row">
+    <input id="chat-in" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="btn btn-primary" style="width:34px;height:34px;padding:0;border-radius:50%;flex-shrink:0" onclick="sendChat()">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- BACK TO TOP -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+  <svg width="16" height="16" fill="none" stroke="#fff" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
+
+<main style="padding-top:110px">
+
+<!-- AUTH SECTION -->
+<section class="acc-section" id="section-auth">
+  <div id="auth-page">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:32px">
+        <h2 style="font-size:34px;margin-bottom:6px" id="auth-title">Welcome Back</h2>
+        <p class="body-sm" id="auth-subtitle">Sign in to your Lumière account</p>
+      </div>
+      <div id="auth-register-fields" style="display:none">
+        <label class="checkout-form-label">Full Name</label>
+        <input class="input-field" id="auth-name" placeholder="Your full name" style="margin-bottom:16px"/>
+      </div>
+      <label class="checkout-form-label">Email Address</label>
+      <input class="input-field" id="auth-email" type="email" placeholder="your@email.com" style="margin-bottom:16px"/>
+      <label class="checkout-form-label">Password</label>
+      <input class="input-field" id="auth-pw" type="password" placeholder="••••••••" style="margin-bottom:16px"/>
+      <div id="auth-ref-field" style="display:none">
+        <label class="checkout-form-label">Referral Code (Optional)</label>
+        <input class="input-field" id="auth-ref" placeholder="Enter code for 100 bonus points" style="margin-bottom:16px"/>
+      </div>
+      <div id="auth-error" style="display:none;background:rgba(139,46,46,0.1);color:var(--danger);padding:10px 14px;border-radius:4px;font-size:12px;margin-bottom:14px"></div>
+      <button class="btn btn-primary" style="width:100%;padding:14px;margin-bottom:14px" onclick="doAuth()" id="auth-btn"><span>Sign In</span></button>
+      <p style="text-align:center;font-size:13px;color:var(--text-3)">
+        <span id="auth-switch-text">New to Lumière? </span>
+        <button onclick="toggleAuthMode()" style="background:none;border:none;cursor:pointer;color:var(--accent);font-weight:600;font-size:13px;font-family:'DM Sans',sans-serif" id="auth-switch-btn">Create Account</button>
+      </p>
+      <div style="margin-top:14px;background:var(--input-bg);border-radius:4px;padding:10px;font-size:11px;color:var(--text-3);text-align:center">
+        Demo: Use any email + "password123" to sign in
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCOUNT SECTION -->
+<section class="acc-section" id="section-account">
+  <div id="account-page">
+    <h2 style="font-size:40px;margin-bottom:6px">My Account</h2>
+    <p id="account-welcome" class="body-sm" style="margin-bottom:28px"></p>
+    <div class="account-tabs">
+      <button class="account-tab-btn active" onclick="switchAccountTab('profile',this)">Profile</button>
+      <button class="account-tab-btn" onclick="switchAccountTab('addresses',this)">Addresses</button>
+      <button class="account-tab-btn" onclick="switchAccountTab('referral',this)">Referral</button>
+    </div>
+    <div id="account-tab-content"></div>
+  </div>
+</section>
+
+<!-- ORDERS SECTION -->
+<section class="acc-section" id="section-orders">
+  <div id="orders-page">
+    <h2 style="font-size:40px;margin-bottom:8px">Order History</h2>
+    <p id="orders-count-label" class="body-sm" style="margin-bottom:36px"></p>
+    <div id="orders-list"></div>
+  </div>
+</section>
+
+<!-- LOYALTY SECTION -->
+<section class="acc-section" id="section-loyalty">
+  <div style="padding:0 60px 60px;max-width:800px;margin:0 auto">
+    <h2 style="font-size:40px;margin-bottom:32px">Loyalty Rewards</h2>
+    <div class="tier-card" id="loyalty-tier-card"></div>
+    <div class="tier-chips" id="tier-chips"></div>
+    <div style="background:var(--bg-2);border:1px solid var(--border);border-radius:4px;padding:26px">
+      <h3 style="font-size:22px;margin-bottom:16px">How to Earn Points</h3>
+      <div id="earn-list"></div>
+    </div>
+  </div>
+</section>
+
+<footer id="footer">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">Lumière</div>
+        <p style="font-size:13px;line-height:1.85;max-width:240px">Luxury skincare formulated with the world's finest ingredients. Clean, efficacious, beautifully crafted.</p>
+      </div>
+      <div>
+        <div class="footer-col-title">Shop</div>
+        <button class="footer-link" onclick="location.href='lumiere-home.html'">Collection</button>
+        <button class="footer-link" onclick="location.href='lumiere-shop.html'">All Products</button>
+        <button class="footer-link" onclick="location.href='lumiere-wishlist.html'">Wishlist</button>
+      </div>
+      <div>
+        <div class="footer-col-title">Account</div>
+        <button class="footer-link" onclick="location.href='lumiere-account.html'">Sign In</button>
+        <button class="footer-link" onclick="location.href='lumiere-account.html'">My Account</button>
+        <button class="footer-link" onclick="location.href='lumiere-account.html?tab=orders'">Order History</button>
+        <button class="footer-link" onclick="location.href='lumiere-account.html?tab=loyalty'">Rewards</button>
+      </div>
+      <div>
+        <div class="footer-col-title">Help</div>
+        <button class="footer-link">Shipping Info</button>
+        <button class="footer-link">Returns</button>
+        <button class="footer-link">Contact Us</button>
+        <button class="footer-link">Store Locator</button>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Lumière Beauty. All rights reserved.</span>
+      <span style="opacity:0.4">Crafted for luminous skin ✦</span>
+    </div>
+  </footer>
+</main>
+
+<script src="lumiere-shared.js"></script>
+<script>
+const MOCK_ORDERS_LOCAL = [
+  {id:"LUM-00124",date:"2024-01-15",status:"Delivered",items:[{name:"Rose Glow Serum",qty:1,price:48},{name:"Velvet Lip Treatment",qty:2,price:28}],total:104,tracking:"TRK123456"},
+  {id:"LUM-00098",date:"2023-12-28",status:"Delivered",items:[{name:"Vitamin C Radiance Serum",qty:1,price:65}],total:65,tracking:"TRK789012"}
+];
+const LOYALTY_TIERS_LOCAL = [{name:"Pearl",min:0,max:499,emoji:"🤍",mult:1},{name:"Rose Gold",min:500,max:1499,emoji:"🌹",mult:1.5},{name:"Diamond",min:1500,max:Infinity,emoji:"💎",mult:2}];
+let authMode = "login";
+let accountTabActive = "profile";
+
+function showSection(name) {
+  document.querySelectorAll('.acc-section').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('section-'+name); if(el) el.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(()=>{ document.getElementById('loading-screen').style.opacity="0"; setTimeout(()=>document.getElementById('loading-screen').style.display="none",500); },1600);
+  document.getElementById('loading-screen').style.transition="opacity 0.5s";
+  initSharedNav();
+  const params = new URLSearchParams(location.search);
+  const user = getUser();
+  const tab = params.get('tab');
+  if(!user) { showSection('auth'); return; }
+  if(tab==='orders') { showSection('orders'); renderOrders(); }
+  else if(tab==='loyalty') { showSection('loyalty'); renderLoyalty(); }
+  else { showSection('account'); renderAccount(); }
+});
+
+function toggleAuthMode() {
+  authMode = authMode==="login"?"register":"login";
+  document.getElementById("auth-title").textContent=authMode==="login"?"Welcome Back":"Create Account";
+  document.getElementById("auth-subtitle").textContent=authMode==="login"?"Sign in to your Lumière account":"Join the Lumière family";
+  document.getElementById("auth-register-fields").style.display=authMode==="register"?"block":"none";
+  document.getElementById("auth-ref-field").style.display=authMode==="register"?"block":"none";
+  document.getElementById("auth-btn").querySelector("span").textContent=authMode==="login"?"Sign In":"Create Account";
+  document.getElementById("auth-switch-text").textContent=authMode==="login"?"New to Lumière? ":"Already have an account? ";
+  document.getElementById("auth-switch-btn").textContent=authMode==="login"?"Create Account":"Sign In";
+  document.getElementById("auth-error").style.display="none";
+}
+function doAuth() {
+  const email=document.getElementById("auth-email").value, pw=document.getElementById("auth-pw").value;
+  document.getElementById("auth-error").style.display="none";
+  const users = getUsers();
+  if(authMode==="login"){
+    const u=users.find(u=>u.email===email&&u.password===pw)||(pw==="password123"?{id:Date.now(),name:email.split("@")[0],email,password:pw,points:0,addresses:[],referralCode:"LUM"+Math.random().toString(36).slice(2,7).toUpperCase()}:null);
+    if(u){ setUser(u); if(!users.find(x=>x.email===email)){users.push(u); setUsers(users);} updateUserMenu(); showSection('account'); renderAccount(); }
+    else { const e=document.getElementById("auth-error"); e.textContent="Invalid email or password"; e.style.display="block"; }
+  } else {
+    const name=document.getElementById("auth-name").value;
+    if(!name||!email||!pw){ const e=document.getElementById("auth-error"); e.textContent="All fields are required"; e.style.display="block"; return; }
+    if(users.find(u=>u.email===email)){ const e=document.getElementById("auth-error"); e.textContent="Email already registered"; e.style.display="block"; return; }
+    const ref=document.getElementById("auth-ref").value;
+    const newU={id:Date.now(),name,email,password:pw,points:ref?100:0,addresses:[],referralCode:"LUM"+Math.random().toString(36).slice(2,7).toUpperCase()};
+    users.push(newU); setUsers(users); setUser(newU); updateUserMenu(); showSection('account'); renderAccount();
+  }
+}
+function renderAccount() {
+  const user = getUser(); if(!user) { showSection('auth'); return; }
+  document.getElementById("account-welcome").textContent=`Welcome back, ${user.name}`;
+  switchAccountTab(accountTabActive, document.querySelector(".account-tab-btn.active"));
+}
+function switchAccountTab(tab, btn) {
+  accountTabActive=tab;
+  document.querySelectorAll(".account-tab-btn").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  const el=document.getElementById("account-tab-content"); if(!el) return;
+  const user = getUser();
+  if(tab==="profile") el.innerHTML=`
+    <div style="max-width:440px">
+      <div style="margin-bottom:18px"><label class="checkout-form-label">Full Name</label><input class="input-field" id="acc-name" value="${esc(user.name)}"/></div>
+      <div style="margin-bottom:24px"><label class="checkout-form-label">Email</label><input class="input-field" id="acc-email" value="${esc(user.email)}"/></div>
+      <button class="btn btn-primary" onclick="saveProfile()"><span>Save Changes</span></button>
+      <span id="save-msg" style="margin-left:12px;font-size:12px;color:var(--success);display:none">✓ Saved!</span>
+    </div>`;
+  if(tab==="addresses") el.innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:22px">
+      ${(user.addresses||[]).map(a=>`<div style="padding:18px;border:1px solid var(--border-2);border-radius:4px"><div class="label-sm" style="margin-bottom:8px">${esc(a.label||"Address")}</div><div class="body-sm" style="line-height:1.8">${esc(a.street)}<br/>${esc(a.city)}, ${esc(a.state)} ${esc(a.zip)}</div></div>`).join("")}
+    </div>
+    <h4 style="font-size:18px;margin-bottom:14px">Add New Address</h4>
+    <div class="form-grid-2" style="max-width:500px">
+      <input class="input-field" id="a-label" placeholder="Label (e.g. Home)" style="grid-column:1/-1"/>
+      <input class="input-field" id="a-street" placeholder="Street Address" style="grid-column:1/-1"/>
+      <input class="input-field" id="a-city" placeholder="City"/>
+      <input class="input-field" id="a-state" placeholder="State"/>
+      <input class="input-field" id="a-zip" placeholder="ZIP Code" style="grid-column:1/-1"/>
+    </div>
+    <button class="btn btn-primary" style="margin-top:16px" onclick="saveAddress()"><span>Add Address</span></button>`;
+  if(tab==="referral") el.innerHTML=`
+    <div style="max-width:440px">
+      <div style="background:var(--gradient-cta);border-radius:10px;padding:28px;color:var(--text-inv);margin-bottom:22px">
+        <div style="font-size:10px;letter-spacing:3px;opacity:0.55;margin-bottom:10px">YOUR REFERRAL CODE</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:30px;letter-spacing:6px;margin-bottom:14px;font-weight:700">${user.referralCode||"LUM00001"}</div>
+        <p style="font-size:13px;opacity:0.75;line-height:1.7">Share with friends — you both earn 100 bonus loyalty points!</p>
+      </div>
+      <div style="background:var(--bg-2);border:1px solid var(--border);border-radius:4px;padding:20px">
+        <div class="label-sm" style="margin-bottom:10px">How it works</div>
+        ${["Share your referral code","Friend signs up using your code","They complete their first purchase","You both receive 100 bonus points 🎁"].map((s,i)=>`<div style="font-size:13px;padding:8px 0;border-bottom:1px solid var(--border);color:var(--text-2)">${i+1}. ${s}</div>`).join("")}
+      </div>
+    </div>`;
+}
+function saveProfile() {
+  const user=getUser(); if(!user) return;
+  user.name=document.getElementById("acc-name").value; user.email=document.getElementById("acc-email").value;
+  const users=getUsers(); const u=users.find(x=>x.id===user.id); if(u){u.name=user.name;u.email=user.email;}
+  setUser(user); setUsers(users);
+  const m=document.getElementById("save-msg"); m.style.display="inline"; setTimeout(()=>m.style.display="none",2000);
+}
+function saveAddress() {
+  const user=getUser(); if(!user) return;
+  const a={id:Date.now(),label:document.getElementById("a-label").value,street:document.getElementById("a-street").value,city:document.getElementById("a-city").value,state:document.getElementById("a-state").value,zip:document.getElementById("a-zip").value};
+  if(!a.street) return;
+  if(!user.addresses) user.addresses=[];
+  user.addresses.push(a); setUser(user);
+  switchAccountTab("addresses",null);
+}
+function renderOrders() {
+  const user=getUser();
+  const allOrders=[...MOCK_ORDERS_LOCAL,...getOrders().filter(o=>o.userEmail===user?.email)];
+  document.getElementById("orders-count-label").textContent=`${allOrders.length} orders`;
+  document.getElementById("orders-list").innerHTML=allOrders.length?allOrders.map(o=>`
+    <div class="order-card">
+      <div class="order-card-head">
+        <div><div style="font-family:'Cormorant Garamond',serif;font-size:20px">${esc(o.id)}</div><div class="body-sm">${esc(o.date)}</div></div>
+        <span class="status-badge ${o.status==="Delivered"?"status-delivered":"status-processing"}">${esc(o.status)}</span>
+      </div>
+      <div class="order-card-body">
+        <div style="font-size:13px;color:var(--text-2);margin-bottom:10px">${o.items.map(i=>esc(i.name)).join(", ")}</div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700">$${o.total.toFixed(2)}</div>
+        <div class="track-steps">
+          ${["Ordered","Processing","Shipped","Delivered"].map((s,i)=>`<div class="track-step ${o.status==="Delivered"||i<3?"done":""}">
+            <div class="track-dot ${o.status==="Delivered"||i<3?"done":""}">✓</div>
+            <div class="track-lbl">${s}</div>
+          </div>`).join("")}
+        </div>
+      </div>
+    </div>`).join("") : `<div style="text-align:center;padding:60px 0;color:var(--text-3)"><div style="font-size:48px">📦</div><p style="font-size:22px;font-family:'Cormorant Garamond',serif;margin-top:12px">No orders yet</p></div>`;
+}
+function renderLoyalty() {
+  const user=getUser(); if(!user) return;
+  const pts=user.points||0;
+  const t=LOYALTY_TIERS_LOCAL.find(t=>pts>=t.min&&pts<=t.max)||LOYALTY_TIERS_LOCAL[0];
+  const next=LOYALTY_TIERS_LOCAL.find(x=>x.min>pts);
+  const pct=next?Math.min(100,((pts-t.min)/(next.min-t.min))*100):100;
+  document.getElementById("loyalty-tier-card").innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+      <div><div class="label-sm" style="color:rgba(255,255,255,0.5);margin-bottom:6px">Current Tier</div><div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600">${t.emoji} ${t.name}</div></div>
+      <div class="tier-points">${pts}<span style="font-size:14px;opacity:0.5;margin-left:4px">pts</span></div>
+    </div>
+    ${next?`<div style="font-size:12px;opacity:0.65;margin-bottom:8px">${next.min-pts} pts until ${next.name}</div>`:"<div style='font-size:12px;opacity:0.65;margin-bottom:8px'>You're at the top tier! 🎉</div>"}
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>`;
+  document.getElementById("tier-chips").innerHTML=LOYALTY_TIERS_LOCAL.map(tier=>`
+    <div class="tier-chip ${t.name===tier.name?"active":""}">
+      <div style="font-size:22px">${tier.emoji}</div>
+      <div style="font-size:13px;font-weight:600;margin-top:6px">${tier.name}</div>
+      <div style="font-size:10px;color:var(--text-3);margin-top:2px">${tier.min}+ pts</div>
+    </div>`).join("");
+  document.getElementById("earn-list").innerHTML=[
+    {action:"Place an order",pts:"1 pt per $1 spent"},
+    {action:"Write a review",pts:"50 pts"},
+    {action:"Refer a friend",pts:"100 pts each"},
+    {action:"Birthday bonus",pts:"200 pts"}
+  ].map(e=>`<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px">${esc(e.action)}</span><span style="color:var(--accent);font-weight:600;font-size:13px">+${esc(e.pts)}</span></div>`).join("");
+}
+</script>
+</body>
+</html>
